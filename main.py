@@ -41,6 +41,14 @@ def get_entry(entry_id: int):
         raise HTTPException(status_code=404, detail="Запись не найдена")
     return entry
 
+@app.put("/entries/{entry_id}", response_model=Entry)
+def update_entry(entry_id: int, data: EntryCreate):
+    old = entries.get(entry_id)
+    if old is None:
+        raise HTTPException(status_code=404, detail="Запись не найдена")
+    updated = Entry(id = entry_id, created = old.created, **data.model_dump())
+    entries[entry_id]= updated
+    return updated
 
 @app.delete("/entries/{entry_id}", status_code=204)
 def delete_entry(entry_id: int):
