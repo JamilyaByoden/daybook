@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
-from models import EntryDB
+from models import EntryDB, DepositDB, GoalDB
 
 Base.metadata.create_all(bind=engine)
 
@@ -76,3 +76,79 @@ def delete_entry(entry_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Запись не найдена")
     db.delete(entry)
     db.commit()
+class GoalCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    target_amount: int = Field(gt=0)
+
+
+class Goal(GoalCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    saved_amount: int
+    created: date
+
+
+class DepositCreate(BaseModel):
+    amount: int = Field(gt=0)
+
+
+class Deposit(DepositCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    goal_id: int
+    created: date
+
+
+def get_goal_or_404(goal_id: int, db: Session) -> GoalDB:
+    goal = db.get(GoalDB, goal_id)
+    if goal is None:
+        raise HTTPException(status_code=404, detail="Цель не найдена")
+    return goal
+
+
+@app.post("/goals", response_model=Goal, status_code=201)
+def create_goal(data: GoalCreate, db: Session = Depends(get_db)):
+    goal = GoalDB(**data.model_dump())
+    db.add(goal)
+    db.commit()
+    db.refresh(goal)
+    return goal
+
+
+@app.get("/goals", response_model=list[Goal])
+def list_goals(db: Session = Depends(get_db)):
+    return db.scalars(select(GoalDB)).all()
+
+
+@app.get("/goals/{goal_id}", response_model=Goal)
+def get_goal(goal_id: int, db: Session = Depends(get_db)):
+    return get_goal_or_404(goal_id, db)
+
+
+@app.delete("/goals/{goal_id}", status_code=204)
+def delete_goal(goal_id: int, db: Session = Depends(get_db)):
+    goal = get_goal_or_404(goal_id, db)
+    db.delete(goal)
+    db.commit()
+
+
+@app.post("/goals/{goal_id}/deposits", response_model=Deposit, status_code=201)
+def add_deposit(
+    goal_id: int,
+    data: DepositCreate,
+    db: Session = Depends(get_db),
+):
+    goal = get_goal_or_404(goal_id, db)
+    deposit = DepositDB(goal_id=goal.id, amount=data.amount)
+    db.add(deposit)
+    db.commit()
+    db.refresh(deposit)
+    return deposit
+
+
+@app.get("/goals/{goal_id}/deposits", response_model=list[Deposit])
+def list_deposits(goal_id: int, db: Session = Depends(get_db)):
+    goal = get_goal_or_404(goal_id, db)
+    return goal.deposits
