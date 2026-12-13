@@ -152,3 +152,55 @@ def add_deposit(
 def list_deposits(goal_id: int, db: Session = Depends(get_db)):
     goal = get_goal_or_404(goal_id, db)
     return goal.deposits
+class TaskCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+
+
+class Task(TaskCreate):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    goal_id: int
+    done: bool
+
+
+@app.post("/goals/{goal_id}/tasks", response_model=Task, status_code=201)
+def add_task(
+    goal_id: int,
+    data: TaskCreate,
+    db: Session = Depends(get_db),
+):
+    goal = get_goal_or_404(goal_id, db)
+    task = TaskDB(goal_id=goal.id, title=data.title)
+    db.add(task)
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+@app.get("/goals/{goal_id}/tasks", response_model=list[Task])
+def list_tasks(goal_id: int, db: Session = Depends(get_db)):
+    goal = get_goal_or_404(goal_id, db)
+    return goal.tasks
+
+
+@app.post("/tasks/{task_id}/complete", response_model=Task)
+def complete_task(task_id: int, db: Session = Depends(get_db)):
+    task = db.get(TaskDB, task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Задача не найдена")
+    if task.done:
+        raise HTTPException(status_code=409, detail="Задача уже выполнена")
+    task.done = True
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+@app.delete("/tasks/{task_id}", status_code=204)
+def delete_task(task_id: int, db: Session = Depends(get_db)):
+    task = db.get(TaskDB, task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Задача не найдена")
+    db.delete(task)
+    db.commit()
