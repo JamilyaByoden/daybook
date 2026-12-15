@@ -1,5 +1,6 @@
 from datetime import date
-
+from pathlib import Path
+from fastapi.responses import FileResponse
 from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
@@ -11,7 +12,12 @@ from models import EntryDB, DepositDB, GoalDB
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Daybook")
+BASE_DIR = Path(__file__).parent
 
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(BASE_DIR / "static" / "index.html")
 
 class EntryCreate(BaseModel):
     text: str = Field(min_length=1, max_length=50000)

@@ -1,0 +1,2027 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daybook — твои цели и достижения</title>
+
+<style>
+/* =================================
+   1. ЦВЕТОВАЯ ПАЛИТРА И НАСТРОЙКИ
+================================= */
+
+:root {
+    --primary: #8065e9;
+    --primary-dark: #684bd0;
+    --primary-light: #eee9ff;
+
+    --mint: #55c9a5;
+    --mint-light: #e2f8ef;
+
+    --orange: #ffad79;
+    --pink: #ff8da8;
+
+    --bg: #f7f6fc;
+    --surface: #ffffff;
+
+    --text: #29263d;
+    --muted: #9290a5;
+
+    --border: #eeeaf5;
+    --shadow: 0 8px 30px rgba(67, 47, 115, 0.07);
+
+    --radius: 22px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                 sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =================================
+   2. ОСНОВНАЯ СТРУКТУРА
+================================= */
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    background: white;
+    padding: 32px 22px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 48px;
+    letter-spacing: -1px;
+}
+
+.logo-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--primary-light);
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+
+.nav-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin: 0 0 15px 10px;
+    text-transform: uppercase;
+}
+
+.nav-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px 15px;
+    border-radius: 14px;
+    color: #77738d;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    margin-bottom: 7px;
+    transition: 0.2s;
+}
+
+.nav-item:hover {
+    background: var(--bg);
+}
+
+.nav-item.active {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.nav-icon {
+    font-size: 19px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    background: linear-gradient(140deg, #8065e9, #a38cf4);
+    padding: 20px;
+    border-radius: 19px;
+    color: white;
+}
+
+.sidebar-bottom p {
+    font-size: 12px;
+    opacity: 0.85;
+    line-height: 1.6;
+    margin-top: 8px;
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 35px 45px;
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+/* =================================
+   3. ШАПКА
+================================= */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    gap: 15px;
+}
+
+.greeting h1 {
+    font-size: 27px;
+    letter-spacing: -0.8px;
+}
+
+.greeting p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 7px;
+}
+
+.date {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 12px 17px;
+    border-radius: 13px;
+    color: #77738d;
+    font-size: 13px;
+}
+
+/* =================================
+   4. ПРИВЕТСТВЕННЫЙ БАННЕР
+================================= */
+
+.hero {
+    background: linear-gradient(115deg, #8065e9, #a48df5);
+    border-radius: 26px;
+    padding: 30px 35px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 27px;
+    min-height: 185px;
+}
+
+.hero::after {
+    content: "✦";
+    position: absolute;
+    font-size: 190px;
+    color: rgba(255,255,255,0.10);
+    right: 100px;
+    top: -65px;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero h2 {
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    font-size: 14px;
+    opacity: 0.85;
+    line-height: 1.7;
+}
+
+.hero-emoji {
+    font-size: 85px;
+    position: relative;
+    z-index: 1;
+    margin-right: 35px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+
+/* =================================
+   5. СТАТИСТИКА
+================================= */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+    margin-bottom: 32px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    padding: 21px;
+    box-shadow: var(--shadow);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.stat-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+}
+
+.purple { background: var(--primary-light); }
+.green { background: var(--mint-light); }
+.peach { background: #fff0e7; }
+
+.stat-card h3 {
+    font-size: 25px;
+    letter-spacing: -1px;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* =================================
+   6. СЕКЦИИ И КНОПКИ
+================================= */
+
+.section {
+    display: none;
+    animation: appear 0.35s ease;
+}
+
+.section.active {
+    display: block;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 12px;
+}
+
+.section-heading h2 {
+    font-size: 21px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.primary-btn {
+    background: var(--primary);
+    color: white;
+    padding: 12px 19px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.primary-btn:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.secondary-btn {
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 11px 16px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* =================================
+   7. КАРТОЧКИ ЦЕЛЕЙ
+================================= */
+
+.goals-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.goal-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 23px;
+    box-shadow: var(--shadow);
+    transition: 0.25s;
+    min-width: 0;
+}
+
+.goal-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 13px 35px rgba(67, 47, 115, 0.11);
+}
+
+.goal-card.completed {
+    background: linear-gradient(145deg, #ffffff, #edfff7);
+    border: 1px solid #a9e8cf;
+}
+
+.goal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.goal-title {
+    font-size: 17px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.goal-subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.goal-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.delete-btn {
+    background: #fff0f2;
+    color: #e57d92;
+    border-radius: 9px;
+    width: 33px;
+    height: 33px;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.delete-btn:hover {
+    background: #ffe0e6;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 10px;
+    gap: 8px;
+}
+
+.progress-info span:last-child {
+    color: var(--primary);
+    font-weight: 750;
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 20px;
+    background: #f0edf7;
+    overflow: hidden;
+    margin-bottom: 13px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #8065e9, #b29efb);
+    border-radius: 20px;
+    width: 0;
+    transition: width 1s ease;
+}
+
+.completed .progress-fill {
+    background: linear-gradient(90deg, #55c9a5, #8ee4c1);
+}
+
+.goal-money {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 19px;
+}
+
+.goal-money strong {
+    color: var(--text);
+}
+
+.goal-completed {
+    background: var(--mint-light);
+    color: #329c77;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.deposit-form {
+    display: flex;
+    gap: 8px;
+}
+
+.deposit-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    font-size: 13px;
+}
+
+.deposit-form input:focus {
+    border-color: var(--primary);
+}
+
+.deposit-form button {
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 0 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.deposit-form button:hover {
+    background: var(--primary);
+    color: white;
+}
+
+/* =================================
+   8. ФОРМЫ
+================================= */
+
+.form-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 25px;
+    box-shadow: var(--shadow);
+    margin-bottom: 25px;
+}
+
+.form-card h3 {
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.field {
+    margin-bottom: 17px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 650;
+    margin-bottom: 9px;
+}
+
+.field input, .field textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fcfbff;
+    outline: none;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.field input:focus, .field textarea:focus {
+    border-color: var(--primary);
+    background: white;
+}
+
+.field textarea {
+    min-height: 100px;
+}
+
+.form-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+/* =================================
+   9. ДНЕВНИК
+================================= */
+
+.mood-list {
+    display: flex;
+    gap: 12px;
+    margin: 10px 0 20px;
+}
+
+.mood-btn {
+    width: 47px;
+    height: 47px;
+    border-radius: 14px;
+    background: #f5f3fa;
+    font-size: 23px;
+    transition: 0.2s;
+}
+
+.mood-btn:hover {
+    transform: scale(1.1);
+}
+
+.mood-btn.selected {
+    background: var(--primary-light);
+    border: 2px solid var(--primary);
+    transform: scale(1.08);
+}
+
+.entries-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.entry-card {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+}
+
+.entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.entry-date {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.entry-mood {
+    font-size: 23px;
+}
+
+.entry-text {
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* =================================
+   10. ПУСТЫЕ СОСТОЯНИЯ И ЗАГРУЗКА
+================================= */
+
+.empty-state {
+    background: white;
+    border: 1px dashed #dcd5ed;
+    border-radius: 20px;
+    padding: 45px 20px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.empty-state span {
+    font-size: 48px;
+}
+
+.empty-state h3 {
+    margin: 15px 0 8px;
+    font-size: 17px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+}
+
+.spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #eee9ff;
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 13px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* =================================
+   11. УВЕДОМЛЕНИЯ И ОШИБКИ
+================================= */
+
+.toast {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    max-width: min(390px, calc(100vw - 32px));
+    padding: 15px 19px;
+    background: #302b45;
+    color: white;
+    border-radius: 13px;
+    font-size: 13px;
+    box-shadow: var(--shadow);
+    z-index: 100;
+    animation: appear 0.25s ease;
+    display: none;
+}
+
+.toast.error {
+    background: #c64e68;
+}
+
+.toast.success {
+    background: #329c77;
+}
+
+/* =================================
+   12. ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ
+================================= */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(34, 27, 55, 0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 370px;
+    background: white;
+    border-radius: 22px;
+    padding: 27px;
+    text-align: center;
+    animation: appear 0.2s ease;
+}
+
+.modal-content h3 {
+    margin-bottom: 10px;
+}
+
+.modal-content p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 23px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.modal-actions button {
+    flex: 1;
+}
+
+.danger-btn {
+    background: #ffe9ee;
+    color: #cf5571;
+    padding: 12px;
+    border-radius: 11px;
+    font-weight: 700;
+}
+
+/* =================================
+   13. АДАПТИВНОСТЬ
+================================= */
+
+@media (max-width: 950px) {
+    .sidebar {
+        width: 210px;
+        padding: 25px 15px;
+    }
+
+    .main {
+        padding: 28px 25px;
+    }
+
+    .goals-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .app {
+        display: block;
+        padding-bottom: 76px;
+    }
+
+    .sidebar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 69px;
+        padding: 7px 10px;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        z-index: 50;
+        flex-direction: row;
+        justify-content: space-around;
+        align-items: center;
+    }
+
+    .logo, .nav-label, .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-item {
+        width: auto;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        padding: 7px 3px;
+        margin: 0;
+        font-size: 10px;
+        border-radius: 12px;
+    }
+
+    .nav-icon {
+        font-size: 20px;
+    }
+
+    .main {
+        padding: 22px 16px;
+    }
+
+    .greeting h1 {
+        font-size: 21px;
+    }
+
+    .greeting p {
+        font-size: 12px;
+    }
+
+    .date {
+        font-size: 10px;
+        padding: 10px;
+    }
+
+    .hero {
+        padding: 23px;
+        min-height: 160px;
+    }
+
+    .hero h2 {
+        font-size: 19px;
+    }
+
+    .hero p {
+        font-size: 12px;
+    }
+
+    .hero-emoji {
+        font-size: 53px;
+        margin-right: 0;
+    }
+
+    .hero::after {
+        right: 25px;
+    }
+
+    .stats {
+        gap: 9px;
+    }
+
+    .stat-card {
+        padding: 13px;
+        border-radius: 15px;
+    }
+
+    .stat-card h3 {
+        font-size: 18px;
+    }
+
+    .stat-card p {
+        font-size: 10px;
+        line-height: 1.4;
+    }
+
+    .stat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+
+    .section-heading h2 {
+        font-size: 18px;
+    }
+
+    .section-heading .primary-btn {
+        padding: 11px;
+        font-size: 11px;
+    }
+
+    .goal-card {
+        padding: 19px;
+    }
+
+    .toast {
+        bottom: 85px;
+        right: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- БОКОВАЯ НАВИГАЦИЯ -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon">✦</div>
+            Daybook
+        </div>
+
+        <div class="nav-label">МЕНЮ</div>
+
+        <button class="nav-item active" data-page="goals">
+            <span class="nav-icon">🎯</span>
+            Мои цели
+        </button>
+
+        <button class="nav-item" data-page="journal">
+            <span class="nav-icon">📖</span>
+            Дневник
+        </button>
+
+        <div class="sidebar-bottom">
+            <div style="font-size:24px">✨</div>
+            <strong>Маленькие шаги</strong>
+            <p>Каждый день приближает тебя к большой мечте.</p>
+        </div>
+
+    </aside>
+
+
+    <!-- ОСНОВНАЯ ЧАСТЬ -->
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="greeting">
+                <h1>Привет! 👋</h1>
+                <p>Сегодня отличный день, чтобы стать ближе к мечте.</p>
+            </div>
+
+            <div class="date" id="currentDate"></div>
+        </header>
+
+
+        <!-- ПРИВЕТСТВЕННЫЙ БАННЕР -->
+
+        <section class="hero">
+            <div class="hero-content">
+                <h2>Твоя жизнь — твой квест! 🚀</h2>
+                <p>
+                    Ставь цели, собирай достижения<br>
+                    и создавай жизнь своей мечты.
+                </p>
+            </div>
+            <div class="hero-emoji">🏆</div>
+        </section>
+
+
+        <!-- СТАТИСТИКА -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple">🎯</div>
+                </div>
+                <h3 id="totalGoals">—</h3>
+                <p>Активных целей</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green">💰</div>
+                </div>
+                <h3 id="totalSaved">—</h3>
+                <p>Всего накоплено</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon peach">🏆</div>
+                </div>
+                <h3 id="completedGoals">—</h3>
+                <p>Завершённых квестов</p>
+            </div>
+
+        </div>
+
+
+        <!-- СТРАНИЦА ЦЕЛЕЙ -->
+
+        <section class="section active" id="goals">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Мои квесты 🎮</h2>
+                    <p>Большие мечты начинаются с маленьких шагов.</p>
+                </div>
+
+                <button class="primary-btn" id="showGoalForm">
+                    + Новая цель
+                </button>
+            </div>
+
+
+            <!-- ФОРМА СОЗДАНИЯ ЦЕЛИ -->
+
+            <div class="form-card" id="goalFormCard" hidden>
+                <h3>✨ Создать новый квест</h3>
+
+                <form id="goalForm">
+
+                    <div class="field">
+                        <label for="goalTitle">Название цели</label>
+                        <input
+                            id="goalTitle"
+                            type="text"
+                            placeholder="Например, купить ноутбук"
+                            maxlength="150"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="goalAmount">Сколько нужно накопить?</label>
+                        <input
+                            id="goalAmount"
+                            type="number"
+                            min=1
+                            step=1
+                            placeholder="50000"
+                            required
+                        >
+                        <p class="form-hint">
+                            Укажи итоговую сумму в рублях.
+                        </p>
+                    </div>
+
+                    <button class="primary-btn" type="submit">
+                        Создать квест ✨
+                    </button>
+
+                    <button
+                        class="secondary-btn"
+                        type="button"
+                        id="cancelGoalForm"
+                        style="margin-left:7px"
+                    >
+                        Отмена
+                    </button>
+
+                </form>
+            </div>
+
+
+            <!-- СПИСОК ЦЕЛЕЙ -->
+
+            <div class="goals-grid" id="goalsList">
+
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Загружаем твои квесты...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- СТРАНИЦА ДНЕВНИКА -->
+
+        <section class="section" id="journal">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Мой дневник 📖</h2>
+                    <p>Сохраняй моменты, мысли и настроение.</p>
+                </div>
+            </div>
+
+
+            <div class="form-card">
+
+                <h3>💌 Как прошёл твой день?</h3>
+
+                <form id="entryForm">
+
+                    <div class="field">
+                        <label for="entryText">Твои мысли</label>
+                        <textarea
+                            id="entryText"
+                            placeholder="Сегодня я..."
+                            maxlength="5000"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <label style="font-size:13px;font-weight:650">
+                        Выбери настроение
+                    </label>
+
+                    <div class="mood-list">
+
+                        <button type="button" class="mood-btn"
+                            data-mood="1" aria-label="Очень грустно">😢</button>
+
+                        <button type="button" class="mood-btn"
+                            data-mood="2" aria-label="Грустно">😕</button>
+
+                        <button type="button" class="mood-btn selected"
+                            data-mood="3" aria-label="Нормально">😐</button>
+
+                        <button type="button" class="mood-btn"
+                            data-mood="4" aria-label="Хорошо">😊</button>
+
+                        <button type="button" class="mood-btn"
+                            data-mood="5" aria-label="Отлично">🥰</button>
+
+                    </div>
+
+                    <button type="submit" class="primary-btn">
+                        Сохранить запись ✨
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <div class="section-heading">
+                <div>
+                    <h2>Мои воспоминания</h2>
+                    <p>Все твои дни в одном месте.</p>
+                </div>
+            </div>
+
+            <div class="entries-list" id="entriesList">
+
+                <div class="loading">
+                    <div class="spinner"></div>
+                    Загружаем дневник...
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- УВЕДОМЛЕНИЕ -->
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+<!-- МОДАЛЬНОЕ ПОДТВЕРЖДЕНИЕ УДАЛЕНИЯ -->
+
+<div class="modal" id="deleteModal" role="dialog"
+     aria-modal="true" aria-labelledby="modalTitle">
+
+    <div class="modal-content">
+
+        <div style="font-size:40px;margin-bottom:12px">🗑️</div>
+
+        <h3 id="modalTitle">Удалить запись?</h3>
+
+        <p>Это действие нельзя будет отменить. Ты уверена?</p>
+
+        <div class="modal-actions">
+
+            <button class="secondary-btn" id="cancelDelete">
+                Отмена
+            </button>
+
+            <button class="danger-btn" id="confirmDelete">
+                Удалить
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+/* =================================
+   1. НАСТРОЙКИ И СОСТОЯНИЕ
+================================= */
+
+// Все запросы идут на готовый API.
+const API = "";
+
+// Настроения от 1 до 5.
+const moods = {
+    1: "😢",
+    2: "😕",
+    3: "😐",
+    4: "😊",
+    5: "🥰"
+};
+
+// Данные приложения.
+let goals = [];
+let entries = [];
+let selectedMood = 3;
+
+let deleteTarget = null;
+let toastTimer = null;
+
+
+/* =================================
+   2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+================================= */
+
+// Форматирование денег.
+function money(value) {
+    return Number(value || 0).toLocaleString("ru-RU", {
+        maximumFractionDigits: 2
+    }) + " ₽";
+}
+
+// Форматирование даты.
+function formatDate(value) {
+    if (!value) return "";
+
+    const date = new Date(
+        value.length === 10 ? value + "T12:00:00" : value
+    );
+
+    if (Number.isNaN(date.getTime())) return String(value);
+
+    return date.toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+// Создание HTML-элемента.
+// Весь пользовательский текст записывается через textContent.
+function createElement(tag, className, text) {
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+// Безопасное отображение ошибок.
+function showToast(message, type = "success") {
+    const toast = document.getElementById("toast");
+
+    toast.textContent = message;
+    toast.className = "toast " + type;
+    toast.style.display = "block";
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.style.display = "none";
+    }, 3500);
+}
+
+// Универсальная функция запросов к API.
+async function request(url, options = {}) {
+
+    const config = {
+        ...options,
+        headers: {
+            ...(options.body
+                ? { "Content-Type": "application/json" }
+                : {}),
+            ...options.headers
+        }
+    };
+
+    let response;
+
+    try {
+        response = await fetch(API + url, config);
+    } catch (error) {
+        throw new Error("Не удалось связаться с сервером. Проверь подключение.");
+    }
+
+    if (!response.ok) {
+        let message = "Произошла ошибка. Попробуй ещё раз.";
+
+        try {
+            const data = await response.json();
+            if (data.detail) message = String(data.detail);
+        } catch (error) {
+            // Если сервер не вернул JSON, используем стандартный текст.
+        }
+
+        throw new Error(message);
+    }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    return response.json();
+}
+
+// Общая обработка ошибок.
+function handleError(error) {
+    showToast(error.message || "Что-то пошло не так.", "error");
+}
+
+
+/* =================================
+   3. ДАТА И НАВИГАЦИЯ
+================================= */
+
+document.getElementById("currentDate").textContent =
+    new Date().toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+// Переключение между страницами.
+document.querySelectorAll(".nav-item").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const page = button.dataset.page;
+
+        document.querySelectorAll(".nav-item").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        document.querySelectorAll(".section").forEach(section => {
+            section.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        document.getElementById(page).classList.add("active");
+    });
+
+});
+
+
+/* =================================
+   4. СТАТИСТИКА
+================================= */
+
+function renderStats() {
+
+    const active = goals.filter(goal =>
+        Number(goal.saved_amount) < Number(goal.target_amount)
+    );
+
+    const completed = goals.length - active.length;
+
+    const total = goals.reduce((sum, goal) => {
+        return sum + Number(goal.saved_amount || 0);
+    }, 0);
+
+    document.getElementById("totalGoals").textContent = active.length;
+
+    document.getElementById("totalSaved").textContent = money(total);
+
+    document.getElementById("completedGoals").textContent = completed;
+}
+
+
+/* =================================
+   5. ОТОБРАЖЕНИЕ ЦЕЛЕЙ
+================================= */
+
+function renderGoals() {
+
+    const container = document.getElementById("goalsList");
+
+    container.replaceChildren();
+
+    renderStats();
+
+    if (goals.length === 0) {
+
+        const empty = createElement("div", "empty-state");
+
+        empty.append(
+            createElement("span", "", "🎯"),
+            createElement("h3", "", "Пока нет целей"),
+            createElement(
+                "p",
+                "",
+                "Создай свой первый квест и начни путь к мечте!"
+            )
+        );
+
+        container.append(empty);
+        return;
+    }
+
+    goals.forEach(goal => {
+
+        const target = Number(goal.target_amount) || 0;
+        const saved = Number(goal.saved_amount) || 0;
+
+        const percent = target > 0
+            ? Math.min(100, Math.round(saved / target * 100))
+            : 0;
+
+        const completed = target > 0 && saved >= target;
+
+        const card = createElement(
+            "article",
+            "goal-card" + (completed ? " completed" : "")
+        );
+
+        // Верхняя часть карточки.
+        const top = createElement("div", "goal-top");
+
+        const titleBox = createElement("div");
+
+        titleBox.append(
+            createElement(
+                "div",
+                "goal-title",
+                (completed ? "🏆 " : "🎯 ") + goal.title
+            ),
+            createElement(
+                "div",
+                "goal-subtitle",
+                completed
+                    ? "Квест успешно завершён!"
+                    : "Дата создания: " + formatDate(goal.created)
+            )
+        );
+
+        const actions = createElement("div", "goal-actions");
+
+        const deleteButton = createElement("button", "delete-btn", "×");
+
+        deleteButton.type = "button";
+        deleteButton.title = "Удалить цель";
+        deleteButton.setAttribute("aria-label", "Удалить цель");
+
+        deleteButton.addEventListener("click", () => {
+            openDeleteModal("goal", goal.id);
+        });
+
+        actions.append(deleteButton);
+        top.append(titleBox, actions);
+
+        // Прогресс.
+        const progressInfo = createElement("div", "progress-info");
+
+        progressInfo.append(
+            createElement("span", "", "Прогресс выполнения"),
+            createElement("span", "", percent + "%")
+        );
+
+        const track = createElement("div", "progress-track");
+        const fill = createElement("div", "progress-fill");
+
+        fill.style.width = percent + "%";
+
+        track.append(fill);
+
+        const moneyInfo = createElement("div", "goal-money");
+
+        const strong = createElement(
+            "strong",
+            "",
+            money(saved) + " из " + money(target)
+        );
+
+        moneyInfo.append(strong);
+
+        // Форма пополнения или сообщение о завершении.
+        card.append(top, progressInfo, track, moneyInfo);
+
+        if (completed) {
+
+            const badge = createElement(
+                "div",
+                "goal-completed",
+                "✨ ЦЕЛЬ ДОСТИГНУТА! Ты большая молодец!"
+            );
+
+            card.append(badge);
+
+        } else {
+
+            const form = createElement("form", "deposit-form");
+
+            const input = document.createElement("input");
+
+            input.type = "number";
+            input.min = 1;
+            input.step = 1;
+            input.max = String(target - saved);
+            input.placeholder = "Сумма пополнения";
+            input.required = true;
+            input.setAttribute("aria-label", "Сумма пополнения");
+
+            const button = createElement("button", "", "Пополнить");
+
+            button.type = "submit";
+
+            form.append(input, button);
+
+            form.addEventListener("submit", async event => {
+
+                event.preventDefault();
+
+                const amount = Number(input.value);
+
+                if (!Number.isFinite(amount) || amount <= 0) {
+                    showToast("Введи корректную сумму.", "error");
+                    return;
+                }
+
+                if (amount > target - saved + 0.000001) {
+                    showToast(
+                        "Сумма превышает остаток до достижения цели.",
+                        "error"
+                    );
+                    return;
+                }
+
+                button.disabled = true;
+
+                try {
+
+                    await request(
+                        `/goals/${encodeURIComponent(goal.id)}/deposits`,
+                        {
+                            method: "POST",
+                            body: JSON.stringify({ amount })
+                        }
+                    );
+
+                    showToast("Пополнение сохранено! 💰");
+
+                    await loadGoals();
+
+                } catch (error) {
+                    handleError(error);
+                    button.disabled = false;
+                }
+
+            });
+
+            card.append(form);
+        }
+
+        container.append(card);
+
+    });
+
+}
+
+
+/* =================================
+   6. ЗАГРУЗКА ЦЕЛЕЙ
+================================= */
+
+async function loadGoals() {
+
+    const container = document.getElementById("goalsList");
+
+    container.replaceChildren();
+
+    const loading = createElement("div", "loading");
+    loading.style.gridColumn = "1 / -1";
+
+    loading.append(
+        createElement("div", "spinner"),
+        createElement("span", "", "Загружаем твои квесты...")
+    );
+
+    container.append(loading);
+
+    try {
+
+        const data = await request("/goals");
+
+        if (!Array.isArray(data)) {
+            throw new Error("Сервер вернул некорректный список целей.");
+        }
+
+        goals = data;
+
+        renderGoals();
+
+    } catch (error) {
+
+        container.replaceChildren();
+
+        const message = createElement("div", "empty-state");
+
+        message.append(
+            createElement("span", "", "⚠️"),
+            createElement("h3", "", "Не удалось загрузить цели"),
+            createElement("p", "", error.message)
+        );
+
+        container.append(message);
+
+        renderStats();
+    }
+
+}
+
+
+/* =================================
+   7. СОЗДАНИЕ ЦЕЛИ
+================================= */
+
+const goalFormCard = document.getElementById("goalFormCard");
+
+document.getElementById("showGoalForm").addEventListener("click", () => {
+
+    goalFormCard.hidden = !goalFormCard.hidden;
+
+    if (!goalFormCard.hidden) {
+        document.getElementById("goalTitle").focus();
+    }
+
+});
+
+document.getElementById("cancelGoalForm").addEventListener("click", () => {
+
+    goalFormCard.hidden = true;
+    document.getElementById("goalForm").reset();
+
+});
+
+document.getElementById("goalForm").addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+        const title = document.getElementById("goalTitle").value.trim();
+
+        const target = Number(
+            document.getElementById("goalAmount").value
+        );
+
+        if (!title || !Number.isFinite(target) || target <= 0) {
+            showToast("Проверь название и сумму цели.", "error");
+            return;
+        }
+
+        const button = event.submitter;
+        button.disabled = true;
+
+        try {
+
+            await request("/goals", {
+                method: "POST",
+                body: JSON.stringify({
+                    title: title,
+                    target_amount: target
+                })
+            });
+
+            document.getElementById("goalForm").reset();
+
+            goalFormCard.hidden = true;
+
+            showToast("Новый квест создан! 🚀");
+
+            await loadGoals();
+
+        } catch (error) {
+            handleError(error);
+        } finally {
+            button.disabled = false;
+        }
+
+    }
+);
+
+
+/* =================================
+   8. ВЫБОР НАСТРОЕНИЯ
+================================= */
+
+document.querySelectorAll(".mood-btn").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        selectedMood = Number(button.dataset.mood);
+
+        document.querySelectorAll(".mood-btn").forEach(item => {
+            item.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+
+    });
+
+});
+
+
+/* =================================
+   9. ОТОБРАЖЕНИЕ ДНЕВНИКА
+================================= */
+
+function renderEntries() {
+
+    const container = document.getElementById("entriesList");
+
+    container.replaceChildren();
+
+    if (entries.length === 0) {
+
+        const empty = createElement("div", "empty-state");
+
+        empty.append(
+            createElement("span", "", "📖"),
+            createElement("h3", "", "Здесь пока тихо"),
+            createElement(
+                "p",
+                "",
+                "Добавь первую запись, чтобы сохранить свой день."
+            )
+        );
+
+        container.append(empty);
+        return;
+    }
+
+    entries.forEach(entry => {
+
+        const card = createElement("article", "entry-card");
+
+        const header = createElement("div", "entry-header");
+
+        header.append(
+            createElement("span", "entry-date", formatDate(entry.created)),
+            createElement(
+                "span",
+                "entry-mood",
+                moods[Number(entry.mood)] || "😐"
+            )
+        );
+
+        const text = createElement("div", "entry-text", entry.text);
+
+        const deleteButton = createElement(
+            "button",
+            "delete-btn",
+            "Удалить"
+        );
+
+        deleteButton.type = "button";
+        deleteButton.style.width = "auto";
+        deleteButton.style.padding = "0 12px";
+        deleteButton.style.marginTop = "15px";
+        deleteButton.setAttribute("aria-label", "Удалить запись");
+
+        deleteButton.addEventListener("click", () => {
+            openDeleteModal("entry", entry.id);
+        });
+
+        card.append(header, text, deleteButton);
+
+        container.append(card);
+
+    });
+
+}
+
+
+/* =================================
+   10. ЗАГРУЗКА ДНЕВНИКА
+================================= */
+
+async function loadEntries() {
+
+    const container = document.getElementById("entriesList");
+
+    container.replaceChildren();
+
+    const loading = createElement("div", "loading");
+
+    loading.append(
+        createElement("div", "spinner"),
+        createElement("span", "", "Загружаем дневник...")
+    );
+
+    container.append(loading);
+
+    try {
+
+        const data = await request("/entries");
+
+        if (!Array.isArray(data)) {
+            throw new Error("Сервер вернул некорректный список записей.");
+        }
+
+        entries = data;
+
+        renderEntries();
+
+    } catch (error) {
+
+        container.replaceChildren();
+
+        const message = createElement("div", "empty-state");
+
+        message.append(
+            createElement("span", "", "⚠️"),
+            createElement("h3", "", "Не удалось загрузить дневник"),
+            createElement("p", "", error.message)
+        );
+
+        container.append(message);
+    }
+
+}
+
+
+/* =================================
+   11. СОЗДАНИЕ ЗАПИСИ
+================================= */
+
+document.getElementById("entryForm").addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+        const text = document.getElementById("entryText").value.trim();
+
+        if (!text) {
+            showToast("Напиши что-нибудь о своём дне.", "error");
+            return;
+        }
+
+        const button = event.submitter;
+        button.disabled = true;
+
+        try {
+
+            await request("/entries", {
+                method: "POST",
+                body: JSON.stringify({
+                    text: text,
+                    mood: selectedMood
+                })
+            });
+
+            document.getElementById("entryForm").reset();
+
+            showToast("Твоя запись сохранена! 💜");
+
+            await loadEntries();
+
+        } catch (error) {
+            handleError(error);
+        } finally {
+            button.disabled = false;
+        }
+
+    }
+);
+
+
+/* =================================
+   12. УДАЛЕНИЕ С ПОДТВЕРЖДЕНИЕМ
+================================= */
+
+const modal = document.getElementById("deleteModal");
+
+function openDeleteModal(type, id) {
+
+    deleteTarget = { type, id };
+
+    modal.classList.add("show");
+
+    document.getElementById("confirmDelete").focus();
+}
+
+function closeDeleteModal() {
+
+    modal.classList.remove("show");
+
+    deleteTarget = null;
+}
+
+document.getElementById("cancelDelete").addEventListener(
+    "click",
+    closeDeleteModal
+);
+
+modal.addEventListener("click", event => {
+
+    if (event.target === modal) {
+        closeDeleteModal();
+    }
+
+});
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape" && modal.classList.contains("show")) {
+        closeDeleteModal();
+    }
+
+});
+
+document.getElementById("confirmDelete").addEventListener(
+    "click",
+    async () => {
+
+        if (!deleteTarget) return;
+
+        const target = { ...deleteTarget };
+
+        const button = document.getElementById("confirmDelete");
+
+        button.disabled = true;
+
+        try {
+
+            if (target.type === "goal") {
+
+                await request(
+                    `/goals/${encodeURIComponent(target.id)}`,
+                    { method: "DELETE" }
+                );
+
+                showToast("Цель удалена.");
+
+                await loadGoals();
+
+            } else {
+
+                await request(
+                    `/entries/${encodeURIComponent(target.id)}`,
+                    { method: "DELETE" }
+                );
+
+                showToast("Запись удалена.");
+
+                await loadEntries();
+
+            }
+
+            closeDeleteModal();
+
+        } catch (error) {
+            handleError(error);
+        } finally {
+            button.disabled = false;
+        }
+
+    }
+);
+
+
+/* =================================
+   13. ПЕРВОНАЧАЛЬНЫЙ ЗАПУСК
+================================= */
+
+async function init() {
+
+    await Promise.all([
+        loadGoals(),
+        loadEntries()
+    ]);
+
+}
+
+init();
+
+</script>
+
+</body>
+</html>
